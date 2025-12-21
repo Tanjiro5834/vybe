@@ -1,5 +1,5 @@
 package com.vybe.vybe.service;
-import com.vybe.vybe.dto.LoginRequest;
+
 import com.vybe.vybe.dto.RegisterRequest;
 import com.vybe.vybe.model.User;
 import com.vybe.vybe.repository.UserRepository;
@@ -15,16 +15,19 @@ import java.time.LocalDateTime;
 @Service
 @RequiredArgsConstructor
 public class AuthService {
+
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
 
-    public User register(RegisterRequest request){
-        if(userRepository.existsByEmail(request.getEmail())){
-            throw new RuntimeException("Username already exists");
+    // ✅ REGISTER (still manual – correct)
+    public User register(RegisterRequest request) {
+
+        if (userRepository.existsByEmail(request.getEmail())) {
+            throw new RuntimeException("Email already exists");
         }
 
-        if(userRepository.existsByUsername(request.getUsername())){
-            throw new RuntimeException("Email already exists");
+        if (userRepository.existsByUsername(request.getUsername())) {
+            throw new RuntimeException("Username already exists");
         }
 
         User user = new User();
@@ -36,28 +39,22 @@ public class AuthService {
         return userRepository.save(user);
     }
 
-    public User login(LoginRequest request) {
+    // 🚫 NO login() METHOD ANYMORE
+    // Spring Security handles /api/auth/login
 
-        User user = userRepository.findByUsername(request.getUsername())
-                .orElseThrow(() -> new RuntimeException("Invalid credentials"));
+    // ✅ CURRENT USER (this now WORKS)
+    public User getCurrentUser() {
 
-        if (!passwordEncoder.matches(request.getPassword(), user.getPasswordHash())) {
-            throw new RuntimeException("Invalid credentials");
-        }
-
-        user.setLastLoginAt(LocalDateTime.now());
-        return userRepository.save(user);
-    }
-
-    public User getCurrentUser(){
         Authentication auth = SecurityContextHolder
                 .getContext()
                 .getAuthentication();
-        if(auth == null || !auth.isAuthenticated()){
+
+        if (auth == null || !auth.isAuthenticated()
+                || "anonymousUser".equals(auth.getPrincipal())) {
             throw new RuntimeException("User not authenticated");
         }
 
-        String email = auth.getName(); // username/email
+        String email = auth.getName();
         return userRepository.findByEmail(email)
                 .orElseThrow(() -> new RuntimeException("User not found"));
     }

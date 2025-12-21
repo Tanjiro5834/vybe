@@ -1,6 +1,5 @@
 package com.vybe.vybe.controller;
 
-import com.vybe.vybe.dto.LoginRequest;
 import com.vybe.vybe.dto.RegisterRequest;
 import com.vybe.vybe.model.User;
 import com.vybe.vybe.service.AuthService;
@@ -14,13 +13,15 @@ public class AuthController {
 
     private final AuthService authService;
 
+    // ✅ REGISTER ONLY
     @PostMapping("/register")
     public User register(@RequestBody RegisterRequest request) {
         return authService.register(request);
     }
 
-    @PostMapping("/login")
-    public User login(@RequestBody LoginRequest request) {
-        return authService.login(request);
+    // ✅ OPTIONAL: get current logged-in user
+    @GetMapping("/me")
+    public User me() {
+        return authService.getCurrentUser();
     }
 }

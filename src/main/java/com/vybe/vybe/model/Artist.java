@@ -28,7 +28,8 @@ public class Artist {
     private String bio;
 
     // 🖼 Profile image (stored path or URL)
-    @Column(nullable = false)
+    @Lob
+    @Column(nullable = false, columnDefinition = "LONGTEXT")
     private String profileImageUrl;
 
     // 🌐 Optional external presence

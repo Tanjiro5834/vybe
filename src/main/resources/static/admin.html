@@ -253,7 +253,11 @@
         // --- DATA FETCHING ---
         async function fetchAllSongs() {
             try {
-                const response = await fetch(API_BASE);
+                //const response = await fetch(API_BASE);
+                const response = await fetch(API_BASE, {
+                    credentials: 'include'
+                });
+
                 if (!response.ok) throw new Error('API unreachable');
                 
                 songsState = await response.json();
@@ -362,8 +366,8 @@
                         </div>
                     </div>
                     <div class="flex gap-3">
-                        <button onclick="updateStatus('${song.id}', 'REJECTED')" class="px-6 py-3 bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white border border-red-500/20 rounded-lg text-[10px] font-black uppercase tracking-[0.2em] transition">Reject</button>
-                        <button onclick="updateStatus('${song.id}', 'LIVE')" class="px-6 py-3 bg-[#00FF66]/10 hover:bg-[#00FF66] text-[#00FF66] hover:text-black border border-[#00FF66]/20 rounded-lg text-[10px] font-black uppercase tracking-[0.2em] transition">Approve</button>
+                        <button onclick="rejectSong('${song.id}', 'REJECTED')" class="px-6 py-3 bg-red-500/10 hover:bg-red-500 text-red-500 hover:text-white border border-red-500/20 rounded-lg text-[10px] font-black uppercase tracking-[0.2em] transition">Reject</button>
+                        <button onclick="approveSong('${song.id}', 'LIVE')" class="px-6 py-3 bg-[#00FF66]/10 hover:bg-[#00FF66] text-[#00FF66] hover:text-black border border-[#00FF66]/20 rounded-lg text-[10px] font-black uppercase tracking-[0.2em] transition">Approve</button>
                     </div>
                 </div>
             `).join('');
@@ -372,27 +376,72 @@
         // --- ACTIONS ---
         async function updateStatus(id, newStatus) {
             try {
-                const response = await fetch(`${API_BASE}/${id}`, {
-                    method: 'PUT',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ status: newStatus })
+                const endpoint =
+                    newStatus === 'LIVE'
+                        ? `/api/admin/songs/${id}/approve`
+                        : `/api/admin/songs/${id}/reject`;
+
+                const response = await fetch(endpoint, {
+                    method: 'POST',
+                    credentials: 'include'
                 });
 
                 if (!response.ok) throw new Error('Update failed');
-                
+
                 logActivity(id, newStatus);
-                toast(`Asset ${id} marked as ${newStatus}`, newStatus === 'LIVE' ? '#00FF66' : '#EF4444');
-                await fetchAllSongs(); // Refresh state
+                toast(
+                    `Asset ${id} marked as ${newStatus}`,
+                    newStatus === 'LIVE' ? '#00FF66' : '#EF4444'
+                );
+
+                await fetchAllSongs(); // refresh admin list
             } catch (err) {
+                console.error(err);
                 toast('Action failed. Check API connectivity.', '#EF4444');
             }
         }
+
+
+        async function approveSong(id) {
+            try {
+                const res = await fetch(`/api/admin/songs/${id}/approve`, {
+                    method: 'POST',
+                    credentials: 'include'
+                });
+
+                if (!res.ok) throw new Error();
+
+                showToast('Song approved', '#00FF66');
+                fetchAllSongs(); // reload admin list
+            } catch (err) {
+                console.error(err);
+                showToast('Action failed. Check API connectivity.', '#EF4444');
+            }
+        }
+
+        async function rejectSong(id) {
+            try {
+                const res = await fetch(`/api/admin/songs/${id}/reject`, {
+                    method: 'POST',
+                    credentials: 'include'
+                });
+
+                if (!res.ok) throw new Error();
+
+                showToast('Song rejected', '#FACC15');
+                fetchAllSongs(); // reload admin list
+            } catch (err) {
+                console.error(err);
+                showToast('Action failed. Check API connectivity.', '#EF4444');
+            }
+        }
+
 
         async function handleUpload(e) {
             e.preventDefault();
             const btn = document.getElementById('upload-btn');
             btn.disabled = true;
-            btn.innerText = 'INGESTING...';
+            btn.innerText = 'ADDING...';
 
             const payload = {
                 title: document.getElementById('up-title').value,
@@ -406,6 +455,7 @@
             try {
                 const response = await fetch(API_BASE, {
                     method: 'POST',
+                    credentials: 'include',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(payload)
                 });
@@ -506,6 +556,26 @@
                 setTimeout(() => el.remove(), 500);
             }, 3000);
         }
+
+        function showToast(message, color = '#EF4444') {
+            const toast = document.createElement('div');
+            toast.style.position = 'fixed';
+            toast.style.top = '20px';
+            toast.style.right = '20px';
+            toast.style.padding = '12px 16px';
+            toast.style.background = '#111';
+            toast.style.color = '#fff';
+            toast.style.borderLeft = `4px solid ${color}`;
+            toast.style.borderRadius = '8px';
+            toast.style.fontSize = '12px';
+            toast.style.zIndex = '9999';
+            toast.innerText = message;
+
+            document.body.appendChild(toast);
+
+            setTimeout(() => toast.remove(), 3000);
+        }
+
     </script>
 
     <style>

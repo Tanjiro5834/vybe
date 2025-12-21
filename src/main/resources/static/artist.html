@@ -205,7 +205,10 @@
                             <input type="text" id="up-cover" placeholder="https://images.unsplash.com/..." class="w-full px-4 py-3 rounded-xl">
                         </div>
 
-                        <div class="border-2 border-dashed border-white/10 rounded-2xl p-12 text-center hover:border-[#00FF66]/30 transition group cursor-pointer">
+                        <div
+                            id="audio-drop-zone"
+                            class="border-2 border-dashed border-white/10 rounded-2xl p-12 text-center hover:border-[#00FF66]/30 transition group cursor-pointer"
+                            >
                             <div class="w-16 h-16 rounded-full bg-white/5 flex items-center justify-center mx-auto mb-4 group-hover:bg-[#00FF66]/10 transition">
                                 <svg class="text-white/20 group-hover:text-[#00FF66] transition" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path></svg>
                             </div>
@@ -239,7 +242,8 @@
 
     <script>
         // --- API CONFIG & STATE ---
-        const API_BASE = '/api/songs';
+        //const API_BASE = '/api/songs';
+        const API_BASE = '/api/songs/me';
         let artistSongs = [];
         let currentArtistId = "ARTIST-01"; // Logic would usually come from a global user object
 
@@ -247,19 +251,20 @@
         window.addEventListener('DOMContentLoaded', () => {
             fetchArtistSongs();
             setupFormListeners();
+            setupAudioPicker();
         });
 
         // --- DATA FETCHING ---
         async function fetchArtistSongs() {
             try {
                 // Assuming backend filter or using mine=true query
-                const response = await fetch(`${API_BASE}?mine=true`);
+                const response = await fetch(API_BASE, {
+                    credentials: 'include' // 🔥 IMPORTANT
+                });
                 if (!response.ok) throw new Error('Network fault');
                 
                 artistSongs = await response.json();
-                
-                // If API doesn't support "mine" yet, we'd filter locally
-                // artistSongs = allSongs.filter(s => s.artistId === currentArtistId);
+
 
                 renderAll();
             } catch (err) {
@@ -277,12 +282,22 @@
         }
 
         function updateProfileUI() {
-            if (artistSongs.length > 0) {
-                const name = artistSongs[0].artist || "Verified User";
-                document.getElementById('artist-name-display').innerText = name;
-                document.getElementById('artist-avatar').innerText = name.substring(0,2).toUpperCase();
-            }
+            if (artistSongs.length === 0) return;
+
+            const artist = artistSongs[0].artist;
+
+            // Resolve name safely
+            const displayName =
+                typeof artist === 'string'
+                    ? artist
+                    : artist?.username || artist?.name || 'Verified Artist';
+
+            document.getElementById('artist-name-display').innerText = displayName;
+
+            document.getElementById('artist-avatar').innerText =
+                displayName.substring(0, 2).toUpperCase();
         }
+
 
         function updateDashboard() {
             const totalStreams = artistSongs.reduce((acc, s) => acc + (s.streams || 0), 0);
@@ -369,69 +384,53 @@
         // --- ACTIONS ---
         async function handleUpload(e) {
             e.preventDefault();
+
             const btn = document.getElementById('submit-release-btn');
-            const progress = document.getElementById('upload-progress-container');
-            const bar = document.getElementById('progress-bar');
-            const percent = document.getElementById('progress-percent');
+            const fileInput = document.getElementById('up-audio');
+
+            if (!fileInput.files.length) {
+                showToast('Please select an audio file', '#EF4444');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('title', document.getElementById('up-title').value);
+            formData.append('coverUrl', document.getElementById('up-cover').value || '');
+            formData.append('file', fileInput.files[0]); // 🔥 ACTUAL AUDIO FILE
 
             btn.disabled = true;
-            btn.innerText = "PREPARING MASTER...";
-            progress.classList.remove('hidden');
+            btn.innerText = 'UPLOADING MASTER...';
 
-            // Mocking a multi-part upload flow visual
-            let p = 0;
-            const interval = setInterval(() => {
-                p += 5;
-                bar.style.width = `${p}%`;
-                percent.innerText = `${p}%`;
-                if(p === 40) btn.innerText = "UPLOADING ASSETS...";
-                if(p === 80) btn.innerText = "COMMITTING TO CHAIN...";
-                if(p >= 100) {
-                    clearInterval(interval);
-                    finalizeUpload();
-                }
-            }, 100);
+            try {
+                const response = await fetch('/api/songs', {
+                    method: 'POST',
+                    credentials: 'include',
+                    body: formData // 🚫 DO NOT set Content-Type
+                });
 
-            async function finalizeUpload() {
-                const payload = {
-                    title: document.getElementById('up-title').value,
-                    genre: document.getElementById('up-genre').value,
-                    coverUrl: document.getElementById('up-cover').value || 'https://images.unsplash.com/photo-1614613535308-eb5fbd3d2c17',
-                    status: 'PENDING',
-                    artist: document.getElementById('artist-name-display').innerText,
-                    streams: 0,
-                    submissionDate: new Date().toISOString().split('T')[0]
-                };
+                if (!response.ok) throw new Error('Upload failed');
 
-                try {
-                    const response = await fetch(API_BASE, {
-                        method: 'POST',
-                        headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify(payload)
-                    });
+                showToast('Track submitted for review', '#00FF66');
+                document.getElementById('upload-form').reset();
 
-                    if (!response.ok) throw new Error('Ingestion failed');
+                await fetchArtistSongs();
+                switchView('songs');
 
-                    showToast('Distribution flow initialized', '#00FF66');
-                    document.getElementById('upload-form').reset();
-                    await fetchArtistSongs();
-                    switchView('songs');
-                } catch (err) {
-                    showToast('Network error during upload', '#EF4444');
-                } finally {
-                    btn.disabled = false;
-                    btn.innerText = "Initiate Distribution Flow";
-                    progress.classList.add('hidden');
-                    bar.style.width = '0%';
-                }
+            } catch (err) {
+                console.error(err);
+                showToast('Network error during upload', '#EF4444');
+            } finally {
+                btn.disabled = false;
+                btn.innerText = 'Initiate Distribution Flow';
             }
         }
+
 
         async function deleteSong(id) {
             if (!confirm('Are you sure you want to terminate this release? This cannot be undone.')) return;
 
             try {
-                const response = await fetch(`${API_BASE}/${id}`, { method: 'DELETE' });
+                const response = await fetch(`${API_BASE}/${id}`, { method: 'DELETE' , credentials: 'include'});
                 if (!response.ok) throw new Error('Delete failed');
                 
                 showToast('Release terminated', '#EF4444');
@@ -476,6 +475,26 @@
 
         function setupFormListeners() {
             document.getElementById('upload-form').addEventListener('submit', handleUpload);
+        }
+
+        function setupAudioPicker() {
+            const dropZone = document.getElementById('audio-drop-zone');
+            const fileInput = document.getElementById('up-audio');
+
+            if (!dropZone || !fileInput) return;
+
+            // Open file picker when clicking the drop zone
+            dropZone.addEventListener('click', () => {
+                fileInput.click();
+            });
+
+            // Show selected file name
+            fileInput.addEventListener('change', () => {
+                if (fileInput.files.length > 0) {
+                    const fileName = fileInput.files[0].name;
+                    dropZone.querySelector('p').innerText = fileName;
+                }
+            });
         }
     </script>
 

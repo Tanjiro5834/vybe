@@ -153,17 +153,29 @@
         // --- AUTH CHECK ---
         async function checkProfileStatus() {
             try {
-                const response = await fetch(API_PROFILE);
+                const response = await fetch(API_PROFILE, {
+                    method: 'GET',
+                    credentials: 'include'
+                });
+
+                if (response.status === 401 || response.status === 403) {
+                    // 🔥 user is NOT logged in
+                    window.location.href = 'login.html';
+                    return;
+                }
+
                 if (response.ok) {
                     const data = await response.json();
                     if (data && data.id) {
                         window.location.href = 'artist.html';
                     }
                 }
+
             } catch (err) {
                 console.error("Profile check failed:", err);
             }
         }
+
 
         // --- UI HANDLERS ---
         const dropZone = document.getElementById('drop-zone');
@@ -235,6 +247,7 @@
             try {
                 const response = await fetch(API_PROFILE, {
                     method: 'POST',
+                    credentials: 'include',
                     headers: {
                         'Content-Type': 'application/json'
                     },

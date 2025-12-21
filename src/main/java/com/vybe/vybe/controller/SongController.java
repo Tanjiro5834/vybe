@@ -59,4 +59,9 @@ public class SongController {
     public void deleteSong(@PathVariable Long id) throws IOException {
         songService.deleteSong(id);
     }
+
+    @GetMapping
+    public List<Song> getAllSongs() {
+        return songService.getAllSongs();
+    }
 }

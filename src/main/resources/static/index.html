@@ -174,23 +174,74 @@
     <main class="md:ml-72 p-6 md:p-14 pb-44 min-h-screen">
         
         <!-- AUTH VIEW -->
-        <section id="auth-view" class="view-section fixed inset-0 z-[100] bg-[#050505] flex items-center justify-center p-6">
+        <section id="auth-view" class="view-section fixed inset-0 z-[100] bg-[#050505] flex items-center justify-center p-6 overflow-y-auto">
             <div class="glass max-w-lg w-full p-12 squircle-lg text-center relative overflow-hidden">
                 <div class="absolute -top-32 -right-32 w-64 h-64 bg-hyper/10 blur-[100px] rounded-full"></div>
                 <h2 class="text-6xl font-black mb-4 tracking-tighter italic">VYBE</h2>
                 <p class="text-white/40 text-sm mb-12 font-medium tracking-wide">THE NEXT GENERATION OF SOUND.</p>
                 
-                <div class="space-y-5">
+                <div id="login-container" class="space-y-5 transition-all duration-300">
                     <div class="relative group">
-                        <input type="email" placeholder="Email Address" class="w-full bg-white/[0.03] border border-white/10 rounded-2xl p-5 text-sm outline-none group-focus-within:border-hyper/50 transition-all">
+                        <input id="login-email" type="email" placeholder="Email Address" class="w-full bg-white/[0.03] border border-white/10 rounded-2xl p-5 text-sm outline-none group-focus-within:border-hyper/50 transition-all">
                     </div>
                     <div class="relative group">
-                        <input type="password" placeholder="Password" class="w-full bg-white/[0.03] border border-white/10 rounded-2xl p-5 text-sm outline-none group-focus-within:border-hyper/50 transition-all">
+                        <input id="login-password" type="password" placeholder="Password" class="w-full bg-white/[0.03] border border-white/10 rounded-2xl p-5 text-sm outline-none group-focus-within:border-hyper/50 transition-all">
                     </div>
                     <button onclick="login()" id="login-btn" class="w-full bg-hyper text-black font-black py-5 rounded-2xl btn-pulse active:scale-[0.98] transition-all text-sm uppercase tracking-widest shadow-2xl shadow-hyper/30">
                         Access Domain
                     </button>
-                    <p class="text-xs text-white/20 pt-6">RECOVER ACCOUNT &nbsp; | &nbsp; CREATE PROFILE</p>
+                    <p class="text-xs text-white/20 pt-6">
+                        RECOVER ACCOUNT &nbsp; | &nbsp;
+                        <span onclick="showRegister()"
+                            class="text-hyper cursor-pointer hover:underline">
+                            CREATE PROFILE
+                        </span>
+                    </p>
+                </div>
+
+                <!-- REGISTER VIEW (hidden by default) -->
+                <div id="register-container"
+                    class="space-y-5 hidden opacity-0 translate-y-4 transition-all duration-300">
+
+                    <p class="text-white/40 text-sm mb-8 font-medium tracking-wide">
+                        ESTABLISH YOUR DIGITAL IDENTITY.
+                    </p>
+
+                    <div class="space-y-4">
+                        <input id="reg-email"
+                            type="email"
+                            placeholder="Email Address"
+                            class="w-full bg-white/[0.03] border border-white/10 rounded-2xl p-5 text-sm outline-none focus:border-hyper/50 transition-all">
+
+                        <input id="reg-username"
+                            type="text"
+                            placeholder="Username"
+                            class="w-full bg-white/[0.03] border border-white/10 rounded-2xl p-5 text-sm outline-none focus:border-hyper/50 transition-all">
+
+                        <input id="reg-password"
+                            type="password"
+                            placeholder="Password"
+                            class="w-full bg-white/[0.03] border border-white/10 rounded-2xl p-5 text-sm outline-none focus:border-hyper/50 transition-all">
+
+                        <input id="reg-confirm"
+                            type="password"
+                            placeholder="Confirm Password"
+                            class="w-full bg-white/[0.03] border border-white/10 rounded-2xl p-5 text-sm outline-none focus:border-hyper/50 transition-all">
+                    </div>
+
+                    <button onclick="register()"
+                            id="register-btn"
+                            class="w-full bg-hyper text-black font-black py-5 rounded-2xl btn-pulse active:scale-[0.98] transition-all text-sm uppercase tracking-widest shadow-2xl shadow-hyper/30">
+                        Create Account
+                    </button>
+
+                    <p class="text-xs text-white/20 pt-6 uppercase tracking-[0.2em]">
+                        Already have an account? &nbsp;
+                        <span onclick="showLogin()"
+                            class="text-hyper cursor-pointer hover:underline">
+                            Login
+                        </span>
+                    </p>
                 </div>
             </div>
         </section>
@@ -367,22 +418,25 @@
 
         function playSong(song) {
             if (!song) return;
-            
-            // Check if it's the same song
-            if (currentSong && currentSong.audioUrl === song.audioUrl) {
+
+            if (currentSong && resolveAudioUrl(currentSong) === resolveAudioUrl(song)) {
                 togglePlay();
                 return;
             }
 
             currentSong = song;
-            audio.src = song.audioUrl;
-            audio.play().catch(e => console.log("Audio play failed: ", e));
-            isPlaying = true;
+            audio.src = resolveAudioUrl(song);
 
+            audio.play().catch(e =>
+                console.error("Audio play failed:", e)
+            );
+
+            isPlaying = true;
             updateNowPlayingUI(song);
             updateFloatingPlayer(song);
             updatePlayIcons(true);
         }
+
 
         /**
          * Toggles global play/pause state
@@ -429,7 +483,7 @@
          */
         function updateNowPlayingUI(song) {
             document.getElementById('np-title').innerText = song.title;
-            document.getElementById('np-artist').innerText = song.artist;
+            document.getElementById('np-artist').innerText = song.artist?.name || song.artist || "Unknown Artist"
             document.getElementById('np-cover').src = song.coverUrl;
             // Reset progress
             document.getElementById('np-progress-bar').style.width = '0%';
@@ -440,7 +494,8 @@
          */
         function updateFloatingPlayer(song) {
             document.getElementById('float-title').innerText = song.title;
-            document.getElementById('float-artist').innerText = song.artist;
+            document.getElementById('float-artist').innerText =
+                song.artist?.username || song.artist?.name || "Unknown Artist";
             document.getElementById('float-cover').src = song.coverUrl;
             document.getElementById('float-player').classList.remove('hidden');
         }
@@ -484,9 +539,17 @@
         // --- NAVIGATION & QUEUE LOGIC ---
 
         function handleSongCardClick(title, artist, audioUrl, coverUrl) {
-            const song = { title, artist, audioUrl, coverUrl };
+            const song = {
+                title,
+                artist: typeof artist === 'object'
+                    ? artist
+                    : { username: artist },
+                audioUrl,
+                coverUrl
+            };
             playSong(song);
         }
+
 
         function playFeatured() {
             const featured = queue.find(s => s.title === 'Cybernetic Soul');
@@ -553,7 +616,9 @@
                         </div>
                     </div>
                     <h5 class="font-bold text-lg mb-1 group-hover:text-hyper transition">${song.title}</h5>
-                    <p class="text-sm text-white/30 font-medium">${song.artist}</p>
+                    <p class="text-sm text-white/30 font-medium">
+                        ${song.artist?.username || song.artist?.name || "Unknown Artist"}
+                    </p>
                 `;
 
                 grid.appendChild(card);
@@ -561,20 +626,146 @@
         }
 
 
-        function login() {
+        async function login() {
             const btn = document.getElementById('login-btn');
-            btn.innerHTML = `<span class="flex items-center gap-2">SYNCHRONIZING <span class="animate-ping">...</span></span>`;
-            
-            setTimeout(() => {
+            btn.disabled = true;
+            btn.innerHTML = `<span class="flex items-center gap-2">
+                SYNCHRONIZING <span class="animate-ping">...</span>
+            </span>`;
+
+            const email = document.getElementById('login-email').value;
+            const password = document.getElementById('login-password').value;
+
+            const body = new URLSearchParams();
+            body.append('username', email);
+            body.append('password', password);
+
+            try {
+                const res = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded'
+                    },
+                    body
+                });
+
+                if (!res.ok) throw new Error();
+
+                // ✅ smooth success transition
                 showView('home');
                 document.getElementById('auth-view').classList.add('opacity-0');
+
                 setTimeout(() => {
                     document.getElementById('auth-view').style.display = 'none';
                     document.getElementById('sidebar').classList.remove('hidden');
                     document.getElementById('sidebar').classList.add('flex');
                 }, 500);
-            }, 1000);
+
+            } catch (err) {
+                btn.disabled = false;
+                btn.innerText = 'Access Domain';
+                alert('Invalid email or password');
+            }
         }
+
+        /* =========================
+        REGISTER + AUTO-LOGIN
+        ========================= */
+        async function register() {
+            const btn = document.getElementById('register-btn');
+            btn.disabled = true;
+            btn.innerHTML = `<span class="flex items-center gap-2">
+                INITIALIZING <span class="animate-ping">...</span>
+            </span>`;
+
+            const email = document.getElementById('reg-email').value;
+            const username = document.getElementById('reg-username').value;
+            const password = document.getElementById('reg-password').value;
+            const confirm = document.getElementById('reg-confirm').value;
+
+            if (password !== confirm) {
+                alert('Passwords do not match');
+                btn.disabled = false;
+                btn.innerText = 'Create Account';
+                return;
+            }
+
+            try {
+                // 1️⃣ REGISTER
+                const registerRes = await fetch('/api/auth/register', {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        email,
+                        username,
+                        password
+                    })
+                });
+
+                if (!registerRes.ok) throw new Error('Register failed');
+
+                // 2️⃣ AUTO LOGIN
+                const body = new URLSearchParams();
+                body.append('username', email);
+                body.append('password', password);
+
+                const loginRes = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    credentials: 'include',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded'
+                    },
+                    body
+                });
+
+                if (!loginRes.ok) throw new Error('Auto-login failed');
+
+                // 3️⃣ ENTER APP
+                showView('home');
+                document.getElementById('auth-view').classList.add('opacity-0');
+
+                setTimeout(() => {
+                    document.getElementById('auth-view').style.display = 'none';
+                    document.getElementById('sidebar').classList.remove('hidden');
+                    document.getElementById('sidebar').classList.add('flex');
+                }, 500);
+
+            } catch (err) {
+                alert('Registration failed');
+                btn.disabled = false;
+                btn.innerText = 'Create Account';
+            }
+        }
+
+        function showRegister() {
+            document.getElementById('login-container').classList.add('hidden');
+            const reg = document.getElementById('register-container');
+            reg.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                reg.classList.remove('opacity-0', 'translate-y-4');
+            });
+        }
+
+        function showLogin() {
+            document.getElementById('register-container').classList.add('hidden');
+            const login = document.getElementById('login-container');
+            login.classList.remove('hidden');
+        }
+
+        function resolveAudioUrl(song) {
+            // If backend already gives a full URL, respect it
+            if (song.audioUrl && song.audioUrl.startsWith("/")) {
+                return song.audioUrl;
+            }
+
+            // Otherwise, build the static path
+            return `/music/${song.filename}`;
+        }
+
 
         // Tilt Card Logic (Retained from existing UI)
         document.addEventListener('mousemove', (e) => {
