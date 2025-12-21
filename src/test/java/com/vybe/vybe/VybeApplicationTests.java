@@ -1,0 +1,13 @@
+package com.vybe.vybe;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+
+@SpringBootTest
+class VybeApplicationTests {
+
+	@Test
+	void contextLoads() {
+	}
+
+}

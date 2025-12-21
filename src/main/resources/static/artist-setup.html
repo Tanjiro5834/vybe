@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Artist Setup | VYBE Studio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --accent: #00FF66;
+            --bg-dark: #050505;
+            --panel-bg: #0F0F0F;
+            --border: rgba(255, 255, 255, 0.08);
+        }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: var(--bg-dark);
+            color: #FFFFFF;
+            background-image: radial-gradient(circle at 50% -20%, #00ff6615 0%, transparent 50%);
+        }
+        .mono { font-family: 'JetBrains Mono', monospace; }
+        .glass-panel {
+            background: var(--panel-bg);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+        input, select, textarea {
+            background: rgba(255, 255, 255, 0.03) !important;
+            border: 1px solid var(--border) !important;
+            color: white !important;
+            outline: none !important;
+            transition: all 0.2s ease;
+        }
+        input:focus, select:focus, textarea:focus { 
+            border-color: var(--accent) !important;
+            background: rgba(255, 255, 255, 0.05) !important;
+        }
+        .upload-zone {
+            border: 2px dashed var(--border);
+            transition: all 0.3s ease;
+        }
+        .upload-zone.dragover {
+            border-color: var(--accent);
+            background: rgba(0, 255, 102, 0.05);
+        }
+        .btn-primary {
+            background: var(--accent);
+            color: black;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .btn-primary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: scale(1) !important;
+        }
+        .fade-in { animation: fadeIn 0.8s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-6">
+
+    <div class="max-w-2xl w-full fade-in">
+        <!-- HEADER -->
+        <div class="text-center mb-10">
+            <h1 class="text-3xl font-extrabold tracking-tighter italic text-[#00FF66] mb-2">VYBE <span class="not-italic text-white text-xs uppercase tracking-[0.4em] ml-2 opacity-30">Studio</span></h1>
+            <h2 class="text-2xl font-bold">Establish Your Identity</h2>
+            <p class="text-white/40 text-sm mt-2">Complete your artist profile to unlock the Command Center.</p>
+        </div>
+
+        <!-- ONBOARDING FORM -->
+        <form id="setup-form" class="glass-panel p-8 md:p-12 space-y-10">
+            <!-- PROGRESS INDICATOR -->
+            <div class="flex items-center justify-between">
+                <span class="text-[10px] font-black uppercase tracking-widest text-[#00FF66]">Step 1: Core Profile</span>
+                <span class="text-[10px] font-bold text-white/20 uppercase">Registration required</span>
+            </div>
+
+            <div class="space-y-8">
+                <!-- AVATAR UPLOAD -->
+                <div class="flex flex-col items-center gap-4">
+                    <div id="drop-zone" class="upload-zone w-32 h-32 rounded-full flex items-center justify-center relative overflow-hidden group cursor-pointer">
+                        <img id="avatar-preview" class="absolute inset-0 w-full h-full object-cover hidden">
+                        <div id="upload-prompt" class="text-center z-10 group-hover:scale-110 transition">
+                            <svg class="w-8 h-8 mx-auto text-white/20" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 4v16m8-8H4"></path></svg>
+                        </div>
+                        <input type="file" id="profile-image" accept="image/*" class="hidden" required>
+                    </div>
+                    <p class="text-[10px] font-black uppercase tracking-widest text-white/30">Profile Image (Required)</p>
+                </div>
+
+                <!-- IDENTITY -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-2">
+                        <label class="text-[10px] font-black uppercase tracking-widest text-white/40">Artist Name</label>
+                        <input type="text" id="artistName" name="artistName" required placeholder="The Sound Architect" class="w-full px-5 py-3.5 rounded-xl">
+                    </div>
+                    <div class="space-y-2">
+                        <label class="text-[10px] font-black uppercase tracking-widest text-white/40">Primary Genre</label>
+                        <select id="primaryGenre" name="primaryGenre" required class="w-full px-5 py-3.5 rounded-xl appearance-none">
+                            <option value="" disabled selected>Select Genre</option>
+                            <option>Electronic</option>
+                            <option>Hip-Hop / Rap</option>
+                            <option>Phonk</option>
+                            <option>Lo-Fi</option>
+                            <option>R&B</option>
+                            <option>Hyperpop</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- BIO -->
+                <div class="space-y-2">
+                    <label class="text-[10px] font-black uppercase tracking-widest text-white/40">Artist Bio</label>
+                    <textarea id="bio" name="bio" rows="3" maxlength="300" required placeholder="Tell the world about your sound..." class="w-full px-5 py-3.5 rounded-xl resize-none"></textarea>
+                    <div class="flex justify-end">
+                        <span id="char-count" class="text-[9px] font-bold text-white/20">0 / 300</span>
+                    </div>
+                </div>
+
+                <!-- SOCIALS -->
+                <div class="pt-6 border-t border-white/5 space-y-6">
+                    <h4 class="text-[10px] font-black uppercase tracking-widest text-white/20">Digital Presence (Optional)</h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="relative">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-white/20 text-[10px] font-bold">IG</span>
+                            <input type="text" id="instagram" name="instagram" placeholder="Instagram Username" class="w-full pl-12 pr-4 py-3 rounded-xl text-xs">
+                        </div>
+                        <div class="relative">
+                            <span class="absolute left-4 top-1/2 -translate-y-1/2 text-white/20 text-[10px] font-bold">SP</span>
+                            <input type="text" id="spotifyArtistId" name="spotifyArtistId" placeholder="Spotify Artist ID" class="w-full pl-12 pr-4 py-3 rounded-xl text-xs">
+                        </div>
+                    </div>
+                    <p class="text-[9px] text-white/20 italic">Note: Your unique VYBE Artist ID will be generated automatically upon submission.</p>
+                </div>
+            </div>
+
+            <!-- ACTION -->
+            <button type="submit" id="submit-btn" class="btn-primary w-full py-5 rounded-2xl font-extrabold text-xs uppercase tracking-[0.3em] hover:scale-[1.02] active:scale-[0.98] shadow-xl shadow-[#00FF66]/10">
+                Create Profile
+            </button>
+        </form>
+    </div>
+
+    <!-- TOAST OVERLAY -->
+    <div id="toast-container" class="fixed bottom-8 right-8 z-[100] space-y-3 pointer-events-none"></div>
+
+    <script>
+        //const API_PROFILE = '/api/artists/profile';
+        const API_PROFILE = '/api/artists/me'
+
+        // --- AUTH CHECK ---
+        async function checkProfileStatus() {
+            try {
+                const response = await fetch(API_PROFILE);
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data && data.id) {
+                        window.location.href = 'artist.html';
+                    }
+                }
+            } catch (err) {
+                console.error("Profile check failed:", err);
+            }
+        }
+
+        // --- UI HANDLERS ---
+        const dropZone = document.getElementById('drop-zone');
+        const fileInput = document.getElementById('profile-image');
+        const preview = document.getElementById('avatar-preview');
+        const prompt = document.getElementById('upload-prompt');
+
+        dropZone.addEventListener('click', () => fileInput.click());
+
+        fileInput.addEventListener('change', handleFile);
+
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('dragover');
+        });
+
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            if (e.dataTransfer.files.length) {
+                fileInput.files = e.dataTransfer.files;
+                handleFile();
+            }
+        });
+
+        function handleFile() {
+            const file = fileInput.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    preview.src = e.target.result;
+                    preview.classList.remove('hidden');
+                    prompt.classList.add('hidden');
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        const bioArea = document.getElementById('bio');
+        bioArea.addEventListener('input', () => {
+            document.getElementById('char-count').innerText = `${bioArea.value.length} / 300`;
+        });
+
+        // --- SUBMISSION ---
+        document.getElementById('setup-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('submit-btn');
+
+            if (!fileInput.files.length) {
+                showToast('Profile image is required', '#EF4444');
+                return;
+            }
+
+            btn.disabled = true;
+            btn.innerText = "SYNCHRONIZING PROFILE...";
+
+            // TEMP: use base64 or placeholder URL
+            const payload = {
+                name: document.getElementById('artistName').value,
+                primaryGenre: document.getElementById('primaryGenre').value,
+                bio: document.getElementById('bio').value,
+                instagramUsername: document.getElementById('instagram').value || null,
+                spotifyArtistId: document.getElementById('spotifyArtistId').value || null,
+                profileImageUrl: preview.src // base64 for now
+            };
+
+            try {
+                const response = await fetch(API_PROFILE, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                if (!response.ok) throw new Error();
+
+                showToast('Your artist profile is live.', '#00FF66');
+
+                setTimeout(() => {
+                    window.location.href = 'artist.html';
+                }, 1200);
+
+            } catch (err) {
+                showToast('Failed to save profile. Try again.', '#EF4444');
+                btn.disabled = false;
+                btn.innerText = "Complete Initialization";
+            }
+        });
+
+
+        function showToast(msg, color) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'bg-[#0F0F0F] border border-white/10 px-6 py-4 rounded-2xl flex items-center gap-4 shadow-2xl border-l-4 pointer-events-auto transition-all duration-500';
+            toast.style.borderLeftColor = color;
+            toast.style.opacity = '0';
+            toast.style.transform = 'translateY(20px)';
+            
+            toast.innerHTML = `
+                <div class="w-2 h-2 rounded-full" style="background:${color}"></div>
+                <span class="text-[11px] font-bold uppercase tracking-[0.2em]">${msg}</span>
+            `;
+            
+            container.appendChild(toast);
+            
+            // Force reflow
+            toast.offsetHeight;
+            toast.style.opacity = '1';
+            toast.style.transform = 'translateY(0)';
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(10px)';
+                setTimeout(() => toast.remove(), 500);
+            }, 3000);
+        }
+
+        // Initialize check
+        checkProfileStatus();
+    </script>
+</body>
+</html>
