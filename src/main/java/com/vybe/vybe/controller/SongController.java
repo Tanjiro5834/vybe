@@ -55,7 +55,7 @@ public class SongController {
     }
 
     // DELETE (DB + FILE)
-    @DeleteMapping("/{id}")
+    @DeleteMapping("/me/{id}")
     public void deleteSong(@PathVariable Long id) throws IOException {
         songService.deleteSong(id);
     }

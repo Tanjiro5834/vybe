@@ -6,7 +6,8 @@ import java.time.LocalDateTime;
 
 @Entity
 @Table(name = "users")
-@Getter @Setter
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class User {
@@ -23,6 +24,10 @@ public class User {
 
     @Column(nullable = false)
     private String passwordHash;
+
+    //NEW FIELD
+    @Column(name = "avatar_url")
+    private String avatarUrl;
 
     private LocalDateTime createdAt;
     private LocalDateTime lastLoginAt;

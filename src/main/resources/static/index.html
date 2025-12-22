@@ -110,16 +110,120 @@
             box-shadow: 0 0 10px rgba(0,0,0,0.5);
         }
 
+        /* --- Hamburger Animation --- */
+        .hamburger {
+            position: relative;
+            transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .hamburger .bar {
+            position: absolute;
+            width: 20px;
+            height: 2px;
+            background: currentColor;
+            border-radius: 2px;
+            transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Closed state: horizontal bars */
+        .hamburger .bar:nth-child(1) {
+            transform: translateY(-6px);
+        }
+        .hamburger .bar:nth-child(2) {
+            transform: translateY(0);
+        }
+        .hamburger .bar:nth-child(3) {
+            transform: translateY(6px);
+        }
+
+        /* Open state: rotate whole icon */
+        .hamburger.open {
+            transform: rotate(90deg);
+        }
+
+        /* =========================
+        MINI PLAYER PLAY / PAUSE
+        ========================= */
+
+        @keyframes playPulse {
+            0% {
+                transform: scale(1);
+                box-shadow: 0 0 0 rgba(0, 255, 102, 0);
+            }
+            50% {
+                transform: scale(1.05);
+                box-shadow: 0 0 40px rgba(0, 255, 102, 0.35);
+            }
+            100% {
+                transform: scale(1);
+                box-shadow: 0 0 40px rgba(0, 255, 102, 0.15);
+            }
+        }
+
+        @keyframes pauseShrink {
+            0% {
+                transform: scale(1);
+                box-shadow: 0 0 40px rgba(0, 255, 102, 0.15);
+            }
+            100% {
+                transform: scale(0.97);
+                box-shadow: 0 0 0 rgba(0, 255, 102, 0);
+            }
+        }
+
+        .playing-animate {
+            animation: playPulse 0.4s ease-out;
+        }
+
+        .paused-animate {
+            animation: pauseShrink 0.25s ease-in;
+        }
+
+        .play-icon-pop {
+            animation: iconPop 0.25s ease-out;
+        }
+
+        @keyframes iconPop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.25); }
+            100% { transform: scale(1); }
+        }
+
     </style>
 </head>
 <body>
     <div class="aura-container"></div>
 
+    <!-- MOBILE HEADER -->
+    <div class="md:hidden fixed top-0 left-0 right-0 h-16 flex items-center px-6 z-[60] glass border-b border-white/10">
+        <button id="mobile-menu-btn"
+        class="relative w-8 h-8 flex items-center justify-center
+        text-white hover:text-hyper transition
+        hamburger">
+            <span class="bar"></span>
+            <span class="bar"></span>
+            <span class="bar"></span>
+        </button>
+        <span class="ml-4 font-black tracking-tighter italic">VYBE</span>
+    </div>
+
+    <!-- SIDEBAR OVERLAY -->
+    <div id="sidebar-overlay"
+        class="fixed inset-0 bg-black/60 backdrop-blur-sm z-[49] hidden md:hidden"></div>
+
     <!-- AUDIO ENGINE -->
     <audio id="audio-player"></audio>
 
     <!-- NAVIGATION OVERLAY -->
-    <aside id="sidebar" class="fixed left-0 top-0 h-full w-72 bg-black/20 backdrop-blur-2xl border-r border-white/5 z-50 hidden md:flex flex-col p-10">
+    <aside id="sidebar"
+    class="fixed left-0 top-0 h-full w-72 bg-black/20 backdrop-blur-2xl
+    border-r border-white/5 z-50
+    hidden md:flex flex-col p-10
+    pt-24 md:pt-10
+    overflow-y-auto overscroll-contain
+    transition-transform duration-300
+    md:translate-x-0 -translate-x-full">
+
         <div class="mb-16">
             <h1 class="text-4xl font-black tracking-tighter text-hyper italic">VYBE</h1>
         </div>
@@ -161,17 +265,25 @@
 
         <div id="user-status" class="mt-auto p-1 glass rounded-[2rem] flex items-center gap-3 cursor-pointer group hover:border-hyper/30 transition-all">
             <div class="w-12 h-12 rounded-[1.5rem] bg-gradient-to-br from-hyper-green to-blue-600 shadow-lg p-[2px]">
-                <div class="w-full h-full bg-black rounded-[1.4rem]"></div>
+                <img
+                id="sidebar-avatar"
+                class="w-full h-full rounded-[1.4rem] object-cover"
+                src="https://via.placeholder.com/100"
+                />
+
             </div>
             <div class="flex-1 overflow-hidden pr-4">
-                <p class="text-sm font-bold truncate">Alex Rivera</p>
-                <p class="text-[9px] text-white/30 uppercase tracking-[0.1em] font-black">Platinum Member</p>
+                <p id="sidebar-username" class="text-sm font-bold truncate">Alex Rivera</p>
+                <p id="sidebar-membership"
+                class="text-[9px] text-white/30 uppercase tracking-[0.1em] font-black">
+                    Free Member
+                </p>
             </div>
         </div>
     </aside>
 
     <!-- MAIN CANVAS -->
-    <main class="md:ml-72 p-6 md:p-14 pb-44 min-h-screen">
+    <main class="md:ml-72 p-6 md:p-14 pb-44 min-h-screen pt-20 md:pt-14">
         
         <!-- AUTH VIEW -->
         <section id="auth-view" class="view-section fixed inset-0 z-[100] bg-[#050505] flex items-center justify-center p-6 overflow-y-auto">
@@ -335,43 +447,63 @@
             </div>
         </section>
 
+            <!-- FLOATING MASTER PLAYER -->
+        
+
         <!-- DISCOVERY FEED -->
         <section id="playlist-view" class="view-section stagger-in">
-            <h2 class="text-5xl font-black tracking-tighter mb-12">Frequencies</h2>
+            <!-- Title -->
+            <h2 class="text-5xl font-black tracking-tighter mb-6">
+                Frequencies
+            </h2>
+
+            <!-- Search Prompt + Bar -->
+            <div class="mb-12 max-w-3xl">
+                <p class="text-white/40 text-lg mb-4">
+                    What do you want to play?
+                </p>
+
+                <div class="relative">
+                    <input
+                        id="search-input"
+                        type="text"
+                        placeholder="Search songs, artists, albums…"
+                        class="
+                            w-full
+                            bg-black/40
+                            border border-white/10
+                            text-white
+                            placeholder-white/30
+                            px-5 py-4 pl-12
+                            rounded-xl
+                            outline-none
+                            focus:border-[#00FF66]/60
+                            focus:ring-1 focus:ring-[#00FF66]/30
+                            transition
+                        "
+                    />
+
+                    <!-- Search Icon -->
+                    <svg
+                        class="absolute left-4 top-1/2 -translate-y-1/2 text-white/30"
+                        width="20"
+                        height="20"
+                        fill="none"
+                        stroke="currentColor"
+                        stroke-width="2"
+                        viewBox="0 0 24 24">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                    </svg>
+                </div>
+            </div>
+
+            <!-- Playlist -->
             <div id="playlist-container" class="space-y-4 max-w-5xl">
-                <!-- Tracks will be rendered here if needed, or left as static -->
+                <!-- Tracks will be rendered here -->
             </div>
         </section>
     </main>
-
-    <!-- FLOATING MASTER PLAYER -->
-    <div id="float-player" class="fixed bottom-10 left-1/2 -translate-x-1/2 w-[95%] max-w-5xl glass rounded-[2.5rem] p-5 flex items-center gap-8 shadow-2xl z-40 hidden md:flex border border-white/10 hover:border-white/20 transition-all group">
-        <div class="w-16 h-16 squircle overflow-hidden flex-shrink-0 shadow-2xl group-hover:scale-105 transition-all cursor-pointer" onclick="showView('nowplaying')">
-            <img id="float-cover" src="https://images.unsplash.com/photo-1614613535308-eb5fbd3d2c17?auto=format&fit=crop&w=200&q=80" class="w-full h-full object-cover" alt="Art">
-        </div>
-        <div class="flex-1 min-w-0">
-            <h6 id="float-title" class="font-black text-base truncate mb-0.5">Hyper-Drive</h6>
-            <p id="float-artist" class="text-[10px] text-white/30 font-black uppercase tracking-[0.2em]">Glitch Mob</p>
-        </div>
-        
-        <div class="flex items-center gap-10">
-            <div class="flex items-center gap-6">
-                <button class="text-white/30 hover:text-white transition" onclick="prevTrack()"><svg width="22" height="22" fill="currentColor" viewBox="0 0 24 24"><path d="M6 18V6h2v12H6zm3.5-6L18 6v12l-8.5-6z"/></svg></button>
-                <button onclick="togglePlay()" class="w-14 h-14 bg-white text-black rounded-full flex items-center justify-center hover:bg-hyper transition active:scale-90 shadow-xl">
-                    <svg id="float-play-icon" width="28" height="28" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-                </button>
-                <button class="text-white/30 hover:text-white transition" onclick="nextTrack()"><svg width="22" height="22" fill="currentColor" viewBox="0 0 24 24"><path d="M16 18V6h-2v12h2zM6 12l8.5 6V6L6 12z"/></svg></button>
-            </div>
-            
-            <!-- Vol + Progress condensed -->
-            <div class="hidden lg:flex items-center gap-8 pl-8 border-l border-white/5">
-                <div class="flex items-center gap-3">
-                    <svg class="text-white/30" width="18" height="18" fill="currentColor" viewBox="0 0 24 24"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z"/></svg>
-                    <input type="range" class="w-24" min="0" max="1" step="0.01" value="1" oninput="setVolume(this.value)">
-                </div>
-            </div>
-        </div>
-    </div>
 
     <!-- MOBILE NAVIGATION -->
     <nav class="fixed bottom-0 left-0 right-0 glass h-24 md:hidden flex items-center justify-around z-50 rounded-t-[2.5rem] border-t border-white/10 px-6">
@@ -381,21 +513,14 @@
     </nav>
 
     <script>
-        // --- AUDIO ENGINE CORE ---
         const audio = document.getElementById('audio-player');
         
-        // --- GLOBAL STATE ---
         let currentSong = null;
         let isPlaying = false;
         let queue = []
         let queueIndex = 0;
-
-        // --- CORE FUNCTIONS ---
-
-        /**
-         * Loads and plays a song object
-         * @param {Object} song 
-         */
+        //const FLOATING_PLAYER_ENABLED = false;
+        let isPlaybackPlayerVisible = false;
 
          async function loadSongsFromBackend() {
             try {
@@ -432,31 +557,67 @@
             );
 
             isPlaying = true;
-            updateNowPlayingUI(song);
-            updateFloatingPlayer(song);
-            updatePlayIcons(true);
-        }
 
+            // updateNowPlayingUI(song)
+            // updatePlaybackPlayerUI(song)
+            // updatePlayIcons(true);
+
+            // showPlaybackPlayer()
+
+            updateNowPlayingUI(song);
+            updatePlaybackPlayerUI(song);
+            showPlaybackPlayer();
+            updatePlayIcons(true);
+
+        }
 
         /**
          * Toggles global play/pause state
          */
         function togglePlay() {
             if (!currentSong) {
-                // Play first in queue if nothing is loaded
                 playSong(queue[0]);
                 return;
             }
 
+            //const player = document.getElementById('playback-inner');
+            const playbackInner = document.getElementById('playback-inner');
+
             if (audio.paused) {
                 audio.play();
                 isPlaying = true;
+
+                if (playerbackInner) {
+                    playerbackInner.classList.remove('paused-animate');
+                    void player.offsetWidth;
+                    playerbackInner.classList.add('playing-animate');
+                }
             } else {
                 audio.pause();
                 isPlaying = false;
+
+                if (playbackInner) {
+                    playerbackInner.classList.remove('playing-animate');
+                    void player.offsetWidth;
+                    playerbackInner.classList.add('paused-animate');
+                }
             }
+
             updatePlayIcons(isPlaying);
         }
+
+
+        function updatePlaybackPlayerUI(song) {
+            if (!song) return;
+
+            document.getElementById('pp-title').textContent = song.title;
+            document.getElementById('pp-artist').textContent =
+                song.artist?.username || song.artist?.name || song.artist || 'Unknown Artist';
+
+            document.getElementById('pp-cover').src =
+                song.coverUrl || 'https://via.placeholder.com/150';
+        }
+
 
         /**
          * Updates all Play/Pause icons in the UI
@@ -466,17 +627,53 @@
             const pausePath = "M6 19h4V5H6v14zm8-14v14h4V5h-4z";
             const iconPath = playing ? pausePath : playPath;
 
-            // Update NP Icon
-            document.getElementById('np-play-icon').innerHTML = `<path d="${iconPath}"/>`;
-            // Update Float Icon
-            document.getElementById('float-play-icon').innerHTML = `<path d="${iconPath}"/>`;
-            // Update Featured Icon if matches
-            if (currentSong && currentSong.title === 'Cybernetic Soul') {
-                document.getElementById('featured-play-icon').innerHTML = `<path d="${iconPath}"/>`;
-            } else {
-                document.getElementById('featured-play-icon').innerHTML = `<path d="${playPath}"/>`;
+            // --- Now Playing Icon ---
+            const npIcon = document.getElementById('np-play-icon');
+            if (npIcon) {
+                npIcon.innerHTML = `<path d="${iconPath}"/>`;
+            }
+
+            // --- Featured Hero Icon ---
+            const featuredIcon = document.getElementById('featured-play-icon');
+            if (featuredIcon) {
+                featuredIcon.innerHTML =
+                    currentSong && currentSong.title === 'Cybernetic Soul'
+                        ? `<path d="${iconPath}"/>`
+                        : `<path d="${playPath}"/>`;
+            }
+
+            // --- Mini Player Play/Pause Icon ---
+            const ppIcon = document.getElementById('pp-play-icon');
+            if (ppIcon) {
+                ppIcon.innerHTML = `<path d="${iconPath}"/>`;
+
+                // Pop animation (icon only, safe)
+                ppIcon.classList.remove('play-icon-pop');
+                void ppIcon.offsetWidth;
+                ppIcon.classList.add('play-icon-pop');
+            }
+
+            // =========================
+            // MINI PLAYER VISUAL EFFECTS
+            // =========================
+            const playbackInner = document.getElementById('playback-inner');
+            if (playbackInner) {
+                if (playing) {
+                    playbackInner.classList.add(
+                        'shadow-[0_0_40px_rgba(0,255,102,0.15)]',
+                        'playing-animate'
+                    );
+                    playbackInner.classList.remove('paused-animate');
+                } else {
+                    playbackInner.classList.remove(
+                        'shadow-[0_0_40px_rgba(0,255,102,0.15)]',
+                        'playing-animate'
+                    );
+                    playbackInner.classList.add('paused-animate');
+                }
             }
         }
+
 
         /**
          * Updates Now Playing View UI
@@ -492,13 +689,13 @@
         /**
          * Updates Floating Player UI
          */
-        function updateFloatingPlayer(song) {
-            document.getElementById('float-title').innerText = song.title;
-            document.getElementById('float-artist').innerText =
-                song.artist?.username || song.artist?.name || "Unknown Artist";
-            document.getElementById('float-cover').src = song.coverUrl;
-            document.getElementById('float-player').classList.remove('hidden');
-        }
+        // function updateFloatingPlayer(song) {
+        //     document.getElementById('float-title').innerText = song.title;
+        //     document.getElementById('float-artist').innerText =
+        //         song.artist?.username || song.artist?.name || "Unknown Artist";
+        //     document.getElementById('float-cover').src = song.coverUrl;
+        //     document.getElementById('float-player').classList.remove('hidden');
+        // }
 
         /**
          * Progress Bar Updates
@@ -571,24 +768,20 @@
 
         // Existing UI View Logic
         function showView(viewId) {
-            document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.view-section').forEach(s =>
+                s.classList.remove('active')
+            );
+
             const target = document.getElementById(viewId + '-view');
             if (target) {
                 target.classList.add('active');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             }
 
-            const player = document.getElementById('float-player');
-            // Don't hide player on Now Playing view, just hide it for Auth
-            if (viewId === 'auth') {
-                player.style.opacity = '0';
-                player.style.pointerEvents = 'none';
-            } else {
-                player.style.opacity = '1';
-                player.style.pointerEvents = 'auto';
-                if (currentSong) player.classList.remove('hidden');
-            }
+            // ❌ DO NOT TOUCH PLAYBACK PLAYER HERE
+            // Playback player lifecycle is controlled ONLY by playSong()
         }
+
 
         function renderSongGrid(songs) {
             const grid = document.getElementById('song-grid');
@@ -625,6 +818,33 @@
             });
         }
 
+        function showPlaybackPlayer() {
+            const player = document.getElementById('playback-player');
+            if (!player || isPlaybackPlayerVisible) return;
+
+            player.classList.remove('hidden');
+
+            requestAnimationFrame(() => {
+                player.classList.remove('opacity-0', 'translate-y-6');
+            });
+
+            isPlaybackPlayerVisible = true;
+        }
+
+
+        function hidePlaybackPlayer() {
+            const player = document.getElementById('playback-player');
+            if (!player) return;
+
+            player.classList.add('opacity-0', 'translate-y-6');
+            setTimeout(() => {
+                player.classList.add('hidden');
+            }, 300);
+
+            isPlaybackPlayerVisible = false;
+        }
+
+
 
         async function login() {
             const btn = document.getElementById('login-btn');
@@ -652,7 +872,7 @@
 
                 if (!res.ok) throw new Error();
 
-                // ✅ smooth success transition
+                //smooth success transition
                 showView('home');
                 document.getElementById('auth-view').classList.add('opacity-0');
 
@@ -692,7 +912,7 @@
             }
 
             try {
-                // 1️⃣ REGISTER
+                //REGISTER
                 const registerRes = await fetch('/api/auth/register', {
                     method: 'POST',
                     credentials: 'include',
@@ -708,7 +928,7 @@
 
                 if (!registerRes.ok) throw new Error('Register failed');
 
-                // 2️⃣ AUTO LOGIN
+                //AUTO LOGIN
                 const body = new URLSearchParams();
                 body.append('username', email);
                 body.append('password', password);
@@ -724,7 +944,7 @@
 
                 if (!loginRes.ok) throw new Error('Auto-login failed');
 
-                // 3️⃣ ENTER APP
+                //ENTER APP
                 showView('home');
                 document.getElementById('auth-view').classList.add('opacity-0');
 
@@ -787,11 +1007,326 @@
             });
         });
 
+        // --- MOBILE SIDEBAR ---
+        const sidebar = document.getElementById('sidebar');
+        const sidebarOverlay = document.getElementById('sidebar-overlay');
+        const openBtn = document.getElementById('mobile-menu-btn');
+        const closeBtn = document.getElementById('close-sidebar-btn');
+        const hamburger = document.getElementById('mobile-menu-btn');
+
+        function openSidebar() {
+            sidebar.classList.remove('-translate-x-full');
+            sidebar.classList.add('translate-x-0');
+            sidebarOverlay.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            hamburger.classList.add('open');
+        }
+
+        function closeSidebar() {
+            sidebar.classList.add('-translate-x-full');
+            sidebar.classList.remove('translate-x-0');
+            sidebarOverlay.classList.add('hidden');
+            document.body.style.overflow = '';
+            hamburger.classList.remove('open'); 
+        }
+
+        openBtn?.addEventListener('click', openSidebar);
+        closeBtn?.addEventListener('click', closeSidebar);
+        sidebarOverlay?.addEventListener('click', closeSidebar);
+
+        // Close sidebar when a nav item is clicked (mobile UX)
+        document.querySelectorAll('#sidebar button').forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (window.innerWidth < 768) closeSidebar();
+            });
+        });
+
+
+
         window.onload = () => {
             showView('auth');
             loadSongsFromBackend();
         };
 
+        window.addEventListener('DOMContentLoaded', () => {
+            let profileState = {
+                username: '',
+                email: '',
+                avatarUrl: '',
+                premium: false
+            };
+
+            const profileModal = document.getElementById('profile-modal-overlay');
+            const userStatusTrigger = document.getElementById('user-status');
+            const closeProfileBtn = document.getElementById('close-profile-modal');
+            const saveProfileBtn = document.getElementById('save-profile-btn');
+            //const sidebarNameText = document.querySelector('#user-status p.text-sm');
+            const sidebarNameText = document.getElementById('sidebar-username');
+            const sidebarAvatarImg = document.getElementById('sidebar-avatar');
+
+            const showProfileToast = (msg) => {
+                const toast = document.getElementById('profile-toast');
+                toast.textContent = msg;
+                toast.classList.remove('opacity-0', 'translate-y-4');
+                toast.classList.add('opacity-100', 'translate-y-0');
+                setTimeout(() => {
+                    toast.classList.add('opacity-0', 'translate-y-4');
+                    toast.classList.remove('opacity-100', 'translate-y-0');
+                }, 3000);
+            };
+
+            const fetchProfile = async () => {
+                try {
+                    const response = await fetch('/api/users/me', { credentials: 'include' });
+                    if (response.ok) {
+                        const data = await response.json();
+                        profileState = {
+                            username: data.username || '',
+                            email: data.email || '',
+                            avatarUrl: data.avatarUrl || '',
+                            premium: data.premium || false
+                        };
+                        updateProfileUI();
+                    }
+                } catch (err) {
+                    console.error("Failed to fetch profile", err);
+                }
+            };
+
+            const updateProfileUI = () => {
+                document.getElementById('profile-username').value =
+                    profileState.username || '';
+
+                document.getElementById('profile-email').value =
+                    profileState.email || '';
+
+                document.getElementById('profile-avatar-url').value =
+                    profileState.avatarUrl || '';
+
+                document.getElementById('modal-avatar-preview').src =
+                    profileState.avatarUrl || 'https://via.placeholder.com/150';
+
+                // --- PREMIUM TAG IN MODAL ---
+                const tag = document.getElementById('modal-premium-tag');
+                if (profileState.premium) {
+                    tag.classList.remove('hidden');
+                } else {
+                    tag.classList.add('hidden');
+                }
+
+                // --- SIDEBAR USERNAME ---
+                if (sidebarNameText) {
+                    sidebarNameText.textContent =
+                        profileState.username || 'User';
+                }
+
+                // --- SIDEBAR MEMBERSHIP ---
+                const sidebarMembershipText =
+                    document.getElementById('sidebar-membership');
+
+                if (sidebarMembershipText) {
+                    sidebarMembershipText.textContent = profileState.premium
+                        ? 'Premium Member'
+                        : 'Free Member';
+                }
+
+                // --- SIDEBAR AVATAR ---
+                if (sidebarAvatarImg) {
+                    sidebarAvatarImg.src =
+                        profileState.avatarUrl || 'https://via.placeholder.com/100';
+                }
+            };
+
+
+            const toggleProfileModal = (show) => {
+                if (show) {
+                    fetchProfile();
+                    profileModal.classList.add('profile-modal-visible');
+                } else {
+                    profileModal.classList.remove('profile-modal-visible');
+                }
+            };
+
+            userStatusTrigger?.addEventListener('click', () => toggleProfileModal(true));
+            closeProfileBtn?.addEventListener('click', () => toggleProfileModal(false));
+
+            profileModal?.addEventListener('click', (e) => {
+                if (e.target === profileModal) toggleProfileModal(false);
+            });
+
+            window.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') toggleProfileModal(false);
+            });
+
+            saveProfileBtn?.addEventListener('click', async () => {
+                const newUsername = document.getElementById('profile-username').value;
+                const newAvatarUrl = document.getElementById('profile-avatar-url').value;
+
+                saveProfileBtn.disabled = true;
+                saveProfileBtn.textContent = 'Updating...';
+
+                try {
+                    const resUser = await fetch('/api/users/me', {
+                        method: 'PUT',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ username: newUsername }),
+                        credentials: 'include'
+                    });
+
+                    const resAvatar = await fetch('/api/users/me/avatar', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ avatarUrl: newAvatarUrl }),
+                        credentials: 'include'
+                    });
+
+                    if (resUser.ok && resAvatar.ok) {
+                        profileState.username = newUsername;
+                        profileState.avatarUrl = newAvatarUrl;
+                        updateProfileUI();
+                        showProfileToast("Profile updated successfully!");
+                        setTimeout(() => toggleProfileModal(false), 500);
+                    } else {
+                        showProfileToast("Failed to update profile.");
+                    }
+                } catch (err) {
+                    showProfileToast("Error connecting to server.");
+                } finally {
+                    saveProfileBtn.disabled = false;
+                    saveProfileBtn.textContent = 'Save Changes';
+                }
+            });
+        });
     </script>
+
+    <!-- PROFILE MODAL HTML -->
+<div id="profile-modal-overlay" class="profile-modal-hidden fixed inset-0 z-[100] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div id="profile-modal-content" class="bg-[#111111] border border-white/10 w-full max-w-md rounded-2xl p-6 shadow-2xl scale-95 transition-transform duration-300">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="text-xl font-bold">Edit Profile</h2>
+            <button id="close-profile-modal" class="text-white/40 hover:text-white">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
+            </button>
+        </div>
+
+        <div class="space-y-4">
+            <div class="flex flex-col items-center mb-4">
+                <img id="modal-avatar-preview" src="" alt="Avatar" class="w-24 h-24 rounded-full border-2 border-[#00FF66] object-cover mb-2 bg-zinc-800">
+                <span id="modal-premium-tag" class="text-[10px] px-2 py-0.5 rounded-full font-bold uppercase tracking-wider hidden">PREMIUM</span>
+            </div>
+
+            <div class="space-y-2">
+                <label class="text-xs text-white/40 uppercase font-bold">Email Address</label>
+                <input id="profile-email" type="text" readonly class="w-full bg-white/5 border border-white/10 rounded-lg p-3 text-white/50 cursor-not-allowed outline-none">
+            </div>
+
+            <div class="space-y-2">
+                <label class="text-xs text-white/40 uppercase font-bold">Username</label>
+                <input id="profile-username" type="text" class="w-full bg-white/5 border border-white/10 rounded-lg p-3 focus:border-[#00FF66] outline-none transition-colors">
+            </div>
+
+            <div class="space-y-2">
+                <label class="text-xs text-white/40 uppercase font-bold">Profile Picture URL</label>
+                <input id="profile-avatar-url" type="text" class="w-full bg-white/5 border border-white/10 rounded-lg p-3 focus:border-[#00FF66] outline-none transition-colors" placeholder="https://...">
+            </div>
+
+            <div class="pt-4 flex flex-col gap-3">
+                <button id="save-profile-btn" class="w-full bg-[#00FF66] text-black font-bold p-3 rounded-lg hover:brightness-110 transition-all disabled:opacity-50 disabled:cursor-not-allowed">
+                    Save Changes
+                </button>
+                <button disabled class="w-full bg-white/5 text-white/40 font-bold p-3 rounded-lg border border-white/10 cursor-not-allowed">
+                    BUY PREMIUM (COMING SOON)
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="profile-toast" class="fixed bottom-8 left-1/2 -translate-x-1/2 z-[110] bg-white text-black px-6 py-3 rounded-full font-bold shadow-xl opacity-0 translate-y-4 transition-all pointer-events-none"></div>
+
+<style>
+    /* PROFILE MODAL CSS */
+    .profile-modal-hidden {
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s ease;
+    }
+    .profile-modal-visible {
+        opacity: 1 !important;
+        pointer-events: auto !important;
+    }
+    .profile-modal-visible #profile-modal-content {
+        transform: scale(1) !important;
+    }
+    #modal-premium-tag {
+        background: linear-gradient(135deg, #00FF66, #00CCFF);
+        color: black;
+    }
+</style>
+
+<!-- PLAYBACK PLAYER (MINI PLAYER) -->
+<div id="playback-player"
+     class="
+        fixed z-50
+        bottom-28 left-4 right-4
+
+        md:bottom-0
+        md:left-72 md:right-0
+
+        hidden opacity-0 translate-y-6
+        transition-all duration-300 ease-out
+     ">
+
+
+    <!-- 🔑 INNER WRAPPER (ANIMATION TARGET) -->
+    <div id="playback-inner"
+         class="bg-[#0a0a0a] border-t border-white/10 rounded-x1 shadow-none">
+
+        <div class="flex items-center gap-4 p-4">
+            <!-- COVER -->
+            <img id="pp-cover"
+                 class="w-14 h-14 rounded-xl object-cover flex-shrink-0"
+                 src="" />
+
+            <!-- TITLE + ARTIST -->
+            <div class="flex-1 overflow-hidden">
+                <p id="pp-title"
+                   class="font-bold truncate leading-tight"></p>
+                <p id="pp-artist"
+                   class="text-sm text-white/40 truncate"></p>
+            </div>
+
+            <!-- CONTROLS -->
+            <div class="flex items-center gap-3 ml-2">
+                <!-- PREV -->
+                <button onclick="prevTrack()"
+                    class="text-white/40 hover:text-white transition active:scale-90">
+                    <svg width="22" height="22" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M6 6v12h2V6H6zm12 6l-8 6V6l8 6z"/>
+                    </svg>
+                </button>
+
+                <!-- PLAY / PAUSE -->
+                <button onclick="togglePlay()"
+                    class="w-10 h-10 bg-white text-black rounded-full
+                           flex items-center justify-center
+                           hover:bg-[#00FF66] transition active:scale-90">
+                    <svg id="pp-play-icon" width="20" height="20" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M8 5v14l11-7z"/>
+                    </svg>
+                </button>
+
+                <!-- NEXT -->
+                <button onclick="nextTrack()"
+                    class="text-white/40 hover:text-white transition active:scale-90">
+                    <svg width="22" height="22" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M18 6v12h-2V6h2zM6 12l8-6v12l-8-6z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
 </body>
 </html>
